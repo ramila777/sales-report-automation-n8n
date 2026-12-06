@@ -121,6 +121,8 @@ sales-report-automation-n8n/
 - **Threshold:** the 10% threshold is hard-coded in the `Status` formula. It could be moved to a parameter cell.
 - **No alert when all is fine:** if no branch is below plan, the Filter node returns no items and no email is sent.
 - **Hosting:** the workflow was built and tested on an n8n Cloud trial. The exported JSON can be imported into any n8n instance (including the free self-hosted Community Edition).
+- **Naming:** column names and the status value (`Kenarlasma`, `Plandan asagi`) are written without Azerbaijani diacritics on purpose, so that the Filter condition and n8n expressions match exactly and avoid encoding problems. Data values and the email text keep the diacritics.
+- **Extra fields:** the report date is stored in `G1:H1` of the `summary` sheet, so n8n also reads two empty extra fields (`Hesabat tarixi` and the date). The workflow does not use them. They can be removed by setting the range to `A:E` in the Google Sheets node (Options → Data Location on Sheet).
 
 ## Possible improvements
 
