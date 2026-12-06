@@ -24,7 +24,7 @@
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "1tpqhVJRU5tBsRHqfqns_gDfnshe14LvuL2w6AeJTo0c",
+          "value": "YOUR_GOOGLE_SHEET_ID",
           "mode": "list",
           "cachedResultName": "satis_plan_fact_demo"
         },
@@ -46,7 +46,7 @@
       "name": "Get row(s) in sheet",
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "hY8SNTZHL0Lcw44Q",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Google Sheets account"
         }
       }
@@ -115,10 +115,9 @@
       ],
       "id": "9cdf00ed-9876-4066-859b-61e4ed681dbc",
       "name": "Send a message",
-      "webhookId": "32e4f74a-198e-4b14-828e-d1c4867967cf",
       "credentials": {
         "gmailOAuth2": {
-          "id": "MssBiEezXkEYkhBX",
+          "id": "YOUR_CREDENTIAL_ID",
           "name": "Gmail account"
         }
       }
@@ -174,8 +173,193 @@
   "active": false,
   "settings": {
     "executionOrder": "v1",
-   "binaryMode": "separate",
-   "timezone": "Asia/Baku"
+    "binaryMode": "separate",
+    "timezone": "Asia/Baku"
+  },
+  "versionId": "5b553f18-4af8-47c1-baaa-b32b160eb395",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "0VNyzMJ1oKWQ0AdW",
+  "tags": []
+}{
+  "name": "Daily Sales Plan vs Actual Report",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        64,
+        0
+      ],
+      "id": "99dd80d0-10be-4ed9-a38e-101f63045b1a",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "satis_plan_fact_demo"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1885302558,
+          "mode": "list",
+          "cachedResultName": "summary"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "2b1eed73-395e-4e70-8d92-469964ef23e5",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b4269506-1937-40d4-8540-d5dc931cf9cf",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Plandan asagi",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        384,
+        0
+      ],
+      "id": "c624bfdc-3fcf-4ca1-a16c-94c841030abf",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        544,
+        0
+      ],
+      "id": "674682b4-fa15-41af-8d15-b2b4ccac88db",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@example.com",
+        "subject": "=Plan-fakt xəbərdarlığı: {{ $json.data.length }} filial plandan aşağıdır",
+        "message": "=<p>Salam,</p> <p>Aşağıdakı filiallar planı 10%-dən çox geridə qalır:</p> <ul> {{ $json.data.map(r => `<li><b>${r.Filial}</b>: fakt ${r.Fakt}, plan ${r.Plan}, kənarlaşma ${(r.Kenarlasma * 100).toFixed(1)}%</li>`).join('') }} </ul> <p>Bu e-poçt n8n workflow tərəfindən avtomatik göndərilib.</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        704,
+        0
+      ],
+      "id": "9cdf00ed-9876-4066-859b-61e4ed681dbc",
+      "name": "Send a message",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "Asia/Baku"
   },
   "versionId": "5b553f18-4af8-47c1-baaa-b32b160eb395",
   "meta": {
